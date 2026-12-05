@@ -1,0 +1,15 @@
+title: my site
+author: your name
+intro: a sentence or two that goes under the title on the index page.
+
+gemini_base: gemini://example.com/~you/
+https_base: https://example.com/~you/
+
+gemini_link_mode: noref
+theme: style
+og_image: og.png
+
+code_license: AGPL-3.0-or-later
+code_license_url: https://www.gnu.org/licenses/agpl-3.0.html
+writing_license: CC BY-SA
+writing_license_url: https://creativecommons.org/licenses/by-sa/4.0/
