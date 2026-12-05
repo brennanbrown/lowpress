@@ -1,0 +1,51 @@
+html {
+  color-scheme: light dark
+}
+
+body {
+  max-width: 38em;
+  margin: 2em 0;
+  padding: 0 1em;
+  line-height: 1.6;
+  background: #fff;
+  color: #111;
+  overflow-wrap: break-word
+}
+
+pre {
+  overflow-x: auto
+}
+
+img {
+  max-width: 100%;
+  height: auto
+}
+
+@media(prefers-color-scheme:dark) {
+  body {
+    background: #1a1a1a;
+    color: #e8e8e8
+  }
+
+  a {
+    color: #8ab4f8
+  }
+
+  a:visited {
+    color: #c58af9
+  }
+}
+
+#skip {
+  position: absolute;
+  transform: translateY(-300%)
+}
+
+#skip:focus {
+  position: static;
+  transform: none
+}
+
+#main:focus {
+  outline: none
+}
