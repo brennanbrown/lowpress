@@ -1,0 +1,50 @@
+== page
+<article>
+<h1>{{TITLE}}</h1>
+{{BODY}}
+</article>
+{{BACK}}
+
+== back
+<p><a href="{{HREF}}">&larr; back to {{LABEL}}</a></p>
+
+== index
+<h1>{{TITLE}}</h1>
+{{INTRO}}{{LISTING}}
+
+== intro
+<p class="intro">{{TEXT}}</p>
+
+== post_list
+<ul class="posts">
+{{ITEMS}}</ul>
+
+== post_item
+<li><a href="{{HREF}}">{{TITLE}}</a> <span class="meta">{{DATE}}</span></li>
+
+== tags
+<h1>tags</h1>
+<ul>
+{{ITEMS}}</ul>
+<p><a href="../index.html">&larr; back to home</a></p>
+
+== tag
+<h1>tag: {{TAG}}</h1>
+<ul>
+{{ITEMS}}</ul>
+<p><a href="index.html">&larr; back to tags</a></p>
+
+== tag_item
+<li><a href="{{HREF}}">{{TAG}}</a> ({{COUNT}})</li>
+
+== sitemap_page
+<h1>sitemap</h1>
+{{SITEMAP}}
+<p><a href="index.html">&larr; back to home</a></p>
+
+== sitemap_list
+<ul>
+{{ITEMS}}</ul>
+
+== sitemap_item
+<li><a href="{{HREF}}">{{TITLE}}</a>{{SUB}}</li>
