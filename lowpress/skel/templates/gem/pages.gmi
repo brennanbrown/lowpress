@@ -1,0 +1,29 @@
+== page
+# {{TITLE}}
+
+{{BODY}}
+
+== footer
+
+------------------------------------------------------------
+
+{{PARENT}}=> index.gmi Back to {{TITLE}}
+
+== index
+# {{TITLE}}
+{{INTRO}}{{POSTS}}{{PAGES}}{{LINKS}}=> atom.xml Atom feed
+
+== page_item
+=> {{NAME}}.gmi {{TITLE}}
+
+== page_list
+
+## Elsewhere
+
+{{ITEMS}}
+
+== links
+=> tags.gmi Posts by tag
+
+== parent_link
+=> {{HREF}} {{LABEL}}
