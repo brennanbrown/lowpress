@@ -1,0 +1,11 @@
+== post
+# {{TITLE}}
+
+{{DATE}}
+{{TAG_LINKS}}{{BODY}}
+
+== tag_link
+=> tag-{{SLUG}}.gmi #{{TAG}}
+
+== post_item
+=> {{NAME}}.gmi {{DATE}} - {{TITLE}}
