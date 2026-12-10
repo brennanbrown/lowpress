@@ -1,0 +1,16 @@
+== tags
+# {{TITLE}} — tags
+
+{{ITEMS}}{{FOOTER}}
+
+== tag
+# tag: {{TAG}}
+
+{{ITEMS}}
+------------------------------------------------------------
+
+=> tags.gmi All tags
+=> index.gmi Back to {{TITLE}}
+
+== tag_item
+=> tag-{{SLUG}}.gmi {{TAG}} ({{COUNT}})
