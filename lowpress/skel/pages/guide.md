@@ -1,0 +1,72 @@
+---
+title: guide
+---
+
+Lowpress builds one folder of markdown into two sites: `out/www/` (a https website) and `out/gemini/` (a gemini capsule).
+
+```
+ █████
+░░███
+ ░███         ██████  █████ ███ █████ ████████  ████████   ██████   █████   █████
+ ░███        ███░░███░░███ ░███░░███ ░░███░░███░░███░░███ ███░░███ ███░░   ███░░
+ ░███       ░███ ░███ ░███ ░███ ░███  ░███ ░███ ░███ ░░░ ░███████ ░░█████ ░░█████
+ ░███      █░███ ░███ ░░███████████   ░███ ░███ ░███     ░███░░░   ░░░░███ ░░░░███
+ ███████████░░██████   ░░████░████    ░███████  █████    ░░██████  ██████  ██████
+░░░░░░░░░░░  ░░░░░░     ░░░░ ░░░░     ░███░░░  ░░░░░      ░░░░░░  ░░░░░░  ░░░░░░
+                                      ░███
+                                      █████
+                                     ░░░░░
+```
+
+## install
+
+Two packages: `pipx` runs Lowpress, `lowdown` converts the markdown.
+
+| platform | command |
+|----------|---------|
+| macOS | `brew install pipx lowdown` |
+| Debian/Ubuntu | `sudo apt install pipx lowdown` |
+| Arch | `sudo pacman -S python-pipx lowdown` |
+| Fedora | `sudo dnf install pipx lowdown` |
+| NetBSD | `pkgin install pipx lowdown` |
+
+then `pipx install lowpress` (or `pipx install .` from a clone).
+
+## first build
+
+```sh
+lowpress new mysite
+cd mysite
+lowpress
+lowpress serve
+```
+
+`lowpress new` asks for the site title, author, and base urls. `lowpress` builds `out/gemini/` and `out/www/`. `lowpress serve` previews the web tree at `http://localhost:8000/`. `lowpress doctor` checks the config and dependencies. `lowpress themes` renders the site once per css file under `out/themes/`, and `lowpress clean` removes `out/`.
+
+## content
+
+- `posts/YYYY-MM-DD-slug.md` are dated entries, listed newest first on the index.
+- `pages/name.md` are undated pages. Each joins the top nav unless it sets `nav: false`.
+- `draft: true` in frontmatter skips the file at build time. `posts/2026-01-02-scratchpad.md` in this scaffold is a draft.
+- `fixtures/` holds markdown for `lowpress themes`. It doesn't publishes.
+- `assets/` holds static files copied to the root of both output trees.
+
+## deploy
+
+Both output trees are static files. Copy each to its host:
+
+```sh
+rsync -avz out/www/    user@server:public_html/
+rsync -avz out/gemini/ user@server:public_gemini/
+```
+
+For Netlify, build locally and deploy the web tree:
+
+```sh
+lowpress
+netlify deploy --dir=out/www --prod
+```
+
+The scaffold includes `netlify.toml` with `publish` set to `out/www`, which also covers git-connected deploys where `out/www/` is committed.
+
+Site values, themes, templates, and the full frontmatter list are on the [customizing](customizing.html) page.
