@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#1a1a1a"/>
+<rect x="24" y="24" width="1152" height="582" fill="none" stroke="#f5f5f5" stroke-width="3"/>
+<rect x="80" y="90" width="100" height="28" fill="#f5f5f5"/>
+<rect x="80" y="142" width="100" height="28" fill="#f5f5f5"/>
+<text x="215" y="156" font-family="Menlo,Consolas,monospace" font-size="76" fill="#f5f5f5">Lowpress</text>
+<rect x="80" y="205" width="1040" height="3" fill="#f5f5f5"/>
+<text x="80" y="292" font-family="Menlo,Consolas,monospace" font-size="44" fill="#f5f5f5">one markdown folder, two protocols</text>
+<text x="80" y="380" font-family="Menlo,Consolas,monospace" font-size="32" fill="#f5f5f5">markdown =&gt; html + gemtext</text>
+<text x="80" y="440" font-family="Menlo,Consolas,monospace" font-size="32" fill="#f5f5f5">atom + gmisub + tags + sitemap</text>
+<text x="80" y="500" font-family="Menlo,Consolas,monospace" font-size="32" fill="#f5f5f5">editable templates, no javascript</text>
+<text x="80" y="560" font-family="Menlo,Consolas,monospace" font-size="32" fill="#f5f5f5">pipx install, agpl-3.0-or-later</text>
+</svg>
