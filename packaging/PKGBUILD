@@ -1,0 +1,21 @@
+pkgname=lowpress
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="One markdown folder, two protocols: static site generator for web and gemini"
+arch=('any')
+url="https://github.com/brennanbrown/lowpress"
+license=('AGPL-3.0-or-later')
+depends=('python' 'python-yaml' 'lowdown')
+makedepends=('python-build' 'python-installer' 'python-setuptools')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
