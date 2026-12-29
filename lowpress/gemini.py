@@ -14,8 +14,6 @@ def write_gemini(posts, cfg, tree, pages=None):
     tree.mkdir(parents=True, exist_ok=True)
     if ASSETS.is_dir():
         shutil.copytree(ASSETS, tree, dirs_exist_ok=True)
-    if ASSETS.is_dir():
-        shutil.copytree(ASSETS, tree, dirs_exist_ok=True)
     for p in posts:
         tag_block = "".join(
             render("gem/post.gmi", "tag_link", SLUG=tag_slug(t), TAG=t) + "\n" for t in p.tags)
