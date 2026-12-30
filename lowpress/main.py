@@ -1,4 +1,5 @@
 import shutil
+import socket
 import subprocess
 import sys
 from importlib.resources import files
@@ -8,7 +9,7 @@ import re
 import yaml
 
 from . import __version__
-from .convert import to_gemtext
+
 from .core import (ASSETS, CONFIG, OUT, POSTS, ROOT, SKEL, THEMES, Post,
                    load_config, load_pages, load_theme, require_site,
                    template_sections)
@@ -29,6 +30,8 @@ usage:
 
 def new_site(target, assume_yes=False):
     target = ROOT / target
+    if target.is_file():
+        sys.exit(f"error: {target} is a file, not a directory")
     if target.exists() and any(target.iterdir()):
         sys.exit(f"error: {target} is not empty")
     shutil.copytree(SKEL, target, dirs_exist_ok=True)
@@ -99,6 +102,21 @@ def doctor():
         print("templates  ok (bundled defaults in use)")
     if not ASSETS.is_dir():
         print("assets     note: no assets/ dir (favicon/og skipped)")
+    posts_md = sorted(POSTS.glob("*.md")) if POSTS.is_dir() else []
+    bad_names = [f.name for f in posts_md
+                 if not re.match(r"\d{4}-\d{2}-\d{2}-.+\.md$", f.name)]
+    if bad_names:
+        print(f"posts      warning: bad filenames: {', '.join(bad_names)}")
+    else:
+        print(f"posts      ok ({len(posts_md)} files)")
+    pages = load_pages()
+    print(f"pages      ok ({len(pages)} files)")
+    if cfg.get("og_image"):
+        if (ASSETS / cfg["og_image"]).exists():
+            print("og_image   ok")
+        else:
+            print(f"og_image   MISSING: assets/{cfg['og_image']} not found")
+            problems += 1
     if problems:
         sys.exit(1)
     print("all good")
@@ -108,8 +126,9 @@ def build(cfg):
     pages = load_pages()
     if not posts and not pages:
         sys.exit("nothing to build: no posts/ entries or pages/ files")
+    css = load_theme(cfg["theme"])
     write_gemini(posts, cfg, OUT / "gemini", pages)
-    write_html(posts, cfg, OUT / "www", css=load_theme(cfg["theme"]), pages=pages)
+    write_html(posts, cfg, OUT / "www", css=css, pages=pages)
     print(f"built {len(posts)} posts, {len(pages)} pages ({skipped} drafts skipped), theme={cfg['theme']}")
     print(f"  gemini -> {OUT / 'gemini'}")
     print(f"  www    -> {OUT / 'www'}")
@@ -117,11 +136,19 @@ def build(cfg):
 def theme_lab(cfg):
     posts, _ = collect_posts()
     base = OUT / "themes"
+    base.mkdir(parents=True, exist_ok=True)
+    css_files = sorted((ROOT / "themes").glob("*.css"))
+    if not css_files:
+        sys.exit("no themes: add a themes/<name>.css file first")
     fixtures = []
     fdir = ROOT / "fixtures"
     if fdir.is_dir():
-        fixtures = sorted((p for p in (Post(f) for f in sorted(fdir.glob("*.md")))),
-                          key=lambda p: (p.date, p.slug), reverse=True)
+        for f in sorted(fdir.glob("*.md")):
+            try:
+                fixtures.append(Post(f))
+            except ValueError as e:
+                print(f"warning: skipping fixture {f.name}: {e}", file=sys.stderr)
+        fixtures.sort(key=lambda p: (p.date, p.slug), reverse=True)
     lab_posts = fixtures + posts
     lab = template_sections((files("lowpress") / "theme_lab.html").read_text())
 
@@ -132,7 +159,7 @@ def theme_lab(cfg):
         return t
 
     items = []
-    for cssfile in sorted((ROOT / "themes").glob("*.css")):
+    for cssfile in css_files:
         name = cssfile.stem
         write_html(lab_posts, cfg, base / name, css=load_theme(name))
         test = (tr("test_link", HREF=f"{name}/posts/{fixtures[0].name}.html")
@@ -153,8 +180,18 @@ def theme_lab(cfg):
 def serve(port):
     if not (OUT / "www").is_dir():
         sys.exit("error: no out/www; run `lowpress` first")
+    probe = socket.socket()
+    try:
+        probe.bind(("", port))
+    except OSError:
+        sys.exit(f"error: port {port} is already in use")
+    probe.close()
     print(f"serving {OUT / 'www'} at http://localhost:{port}/ (ctrl-c to stop)")
-    subprocess.run([sys.executable, "-m", "http.server", str(port)], cwd=OUT / "www")
+    try:
+        subprocess.run([sys.executable, "-m", "http.server", str(port)],
+                       cwd=OUT / "www")
+    except KeyboardInterrupt:
+        pass
 
 def main():
     args = sys.argv[1:]
@@ -181,7 +218,11 @@ def main():
         return
     if args and args[0] == "serve":
         require_site()
-        serve(int(args[1]) if len(args) > 1 else 8000)
+        try:
+            port = int(args[1]) if len(args) > 1 else 8000
+        except ValueError:
+            sys.exit(f"error: bad port {args[1]!r}")
+        serve(port)
         return
     require_site()
     cfg = load_config()
@@ -193,4 +234,9 @@ def main():
     build(cfg)
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        sys.exit(f"error: {e}")
