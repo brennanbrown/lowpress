@@ -2,6 +2,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tarfile
 from importlib.resources import files
 
 import re
@@ -9,7 +10,7 @@ import re
 import yaml
 
 from . import __version__
-
+from .convert import LOWDOWN_VERSION, to_gemtext
 from .core import (ASSETS, CONFIG, OUT, POSTS, ROOT, SKEL, THEMES, Post,
                    load_config, load_pages, load_theme, require_site,
                    template_sections)
@@ -24,6 +25,7 @@ usage:
   lowpress serve [port] serve out/www locally (default port 8000)
   lowpress themes       build every themes/*.css into out/themes/ (design lab)
   lowpress doctor       check the site config and dependencies
+  lowpress pack         bundle out/ as dist/site.tar.gz + dist/capsule.tar.gz
   lowpress clean        remove out/
   lowpress --version    print version
 """
@@ -86,7 +88,13 @@ def doctor():
         sys.exit(1)
     lowdown = shutil.which("lowdown")
     if lowdown:
-        print(f"lowdown    ok ({lowdown})")
+        ver = subprocess.run([lowdown, "--version"], capture_output=True,
+                             text=True).stdout.split()
+        ver = ver[-1] if ver else "?"
+        if ver == LOWDOWN_VERSION:
+            print(f"lowdown    ok ({lowdown}, {ver})")
+        else:
+            print(f"lowdown    note: {ver} found, {LOWDOWN_VERSION} is tested")
     else:
         print("lowdown    MISSING (brew/apt/pacman install lowdown)")
         problems += 1
@@ -177,6 +185,25 @@ def theme_lab(cfg):
         (base / "style-test.gmi").write_text(gmi)
     print(f"  picker -> {base / 'index.html'}")
 
+def pack():
+    www, gem = OUT / "www", OUT / "gemini"
+    if not www.is_dir() or not gem.is_dir():
+        sys.exit("error: no built output; run `lowpress` first")
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+
+    def tarball(src, dest):
+        with tarfile.open(dest, "w:gz") as tar:
+            for f in sorted(src.rglob("*")):
+                if f.name == ".DS_Store" or f.name.startswith("._"):
+                    continue
+                tar.add(f, arcname=f.relative_to(src), recursive=False)
+
+    tarball(www, dist / "site.tar.gz")
+    tarball(gem, dist / "capsule.tar.gz")
+    print("packed dist/site.tar.gz and dist/capsule.tar.gz")
+    print("sourcehut pages: hut pages publish -d yourdomain dist/*.tar.gz")
+
 def serve(port):
     if not (OUT / "www").is_dir():
         sys.exit("error: no out/www; run `lowpress` first")
@@ -215,6 +242,10 @@ def main():
         require_site()
         shutil.rmtree(OUT, ignore_errors=True)
         print("removed out/")
+        return
+    if args and args[0] == "pack":
+        require_site()
+        pack()
         return
     if args and args[0] == "serve":
         require_site()

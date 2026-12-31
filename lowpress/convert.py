@@ -5,15 +5,25 @@ import sys
 
 from .consolidate import consolidate_for_gemini
 
+LOWDOWN_VERSION = "3.2.1"
 LOWDOWN_HINT = ("error: lowdown not found on PATH. Install it with "
                 "brew install lowdown (macOS), apt install lowdown (Debian), "
                 "or pkgin install lowdown (NetBSD/pubnix)")
 
+_warned = False
 
 def lowdown(args, text):
+    global _warned
     binary = shutil.which("lowdown")
     if not binary:
         sys.exit(LOWDOWN_HINT)
+    if not _warned:
+        _warned = True
+        out = subprocess.run([binary, "--version"], capture_output=True,
+                             text=True).stdout.split()
+        if out and out[-1] != LOWDOWN_VERSION:
+            print(f"warning: lowdown {out[-1]} found, "
+                  f"{LOWDOWN_VERSION} is the tested version", file=sys.stderr)
     proc = subprocess.run([binary] + args, input=text, capture_output=True,
                           text=True)
     if proc.returncode != 0:
