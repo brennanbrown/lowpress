@@ -7,8 +7,8 @@ url="https://github.com/brennanbrown/lowpress"
 license=('AGPL-3.0-or-later')
 depends=('python' 'python-yaml' 'lowdown')
 makedepends=('python-build' 'python-installer' 'python-setuptools')
-source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('SKIP')
+source=("$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/96/a9/449879b11936731a87de38a2626d5c70cbb8ee2bcf160f5e471c0cc283ee/$pkgname-$pkgver.tar.gz")
+sha256sums=('cab05d7622e658f4e7e7abf4747a48dd5911dcc23e31bb13378e560f9c51c2e6')
 
 build() {
   cd "$pkgname-$pkgver"

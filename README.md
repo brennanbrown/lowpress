@@ -28,17 +28,24 @@ Markdown, CSS, and templates you can read and edit.
 - [lowdown](https://kristaps.bsd.lv/lowdown/) converts the Markdown and is the only external tool
 - `out/gemini/index.gmi` doubles as a [gmisub](https://codeberg.org/oppenlab/gmisub) subscription feed, and both trees get an `atom.xml`
 - Tag pages, a nested sitemap page, `sitemap.xml`, `robots.txt`, Open Graph tags, and a favicon are generated
+- The capsule side follows Gemini conventions too: `robots.txt` with the virtual user-agents, a `favicon.txt` emoji, and a scaffolded `.well-known/security.txt`
 - Every piece of output markup sits in `templates/web/` and `templates/gem/`, in `==` sectioned files with `{{TOKEN}}` placeholders. Delete the directory and the bundled defaults take over
 - Pages can declare `nav: false` and `parent:` for nav order and back links
 - No JavaScript, no tracking, no build step for readers
 
 ## Install
 
-Two packages: `pipx` runs Lowpress, `lowdown` converts the Markdown.
+On macOS:
+
+```sh
+brew install brennanbrown/tap/lowpress
+```
+
+Elsewhere, two packages: `pipx` runs Lowpress and `lowdown` converts the
+Markdown.
 
 | platform | command |
 |----------|---------|
-| macOS    | `brew install pipx lowdown` |
 | Debian/Ubuntu | `sudo apt install pipx lowdown` |
 | Arch     | `sudo pacman -S python-pipx lowdown` |
 | Fedora   | `sudo dnf install pipx lowdown` |
@@ -51,7 +58,7 @@ pipx install lowpress
 pipx ensurepath
 ```
 
-(`pipx install .` from a clone works the same while it is pre-release.)
+(`pipx install .` from a clone builds from source instead.)
 
 ## Use
 
@@ -68,7 +75,8 @@ serving out/www at http://localhost:8000/ (ctrl-c to stop)
 `lowpress themes` renders the site once per `themes/*.css` under
 `out/themes/` for side-by-side comparison. `lowpress pack` bundles each
 tree as `dist/site.tar.gz` and `dist/capsule.tar.gz` (what SourceHut
-Pages expects). `lowpress clean` removes `out/`.
+Pages expects). `lowpress doctor` sanity-checks the site directory.
+`lowpress clean` removes `out/`.
 
 The scaffolded site documents itself on its `guide` and `customizing`
 pages: install, content model, every `site.yaml` key, frontmatter,
@@ -86,6 +94,10 @@ rsync -avz out/gemini/ user@server:public_gemini/
 For Netlify: `netlify deploy --dir=out/www --prod`, or commit `out/www/`
 and let the bundled `netlify.toml` set the publish directory.
 
+For SourceHut Pages: `lowpress pack`, then
+`hut pages publish -d yourdomain dist/site.tar.gz` (web) and the same
+for `dist/capsule.tar.gz` (Gemini).
+
 ## Layout of a site
 
 ```
@@ -98,8 +110,9 @@ assets/        Static files copied to both output trees (favicon, og image)
 templates/     web/ + gem/: output fragments grouped into == sectioned
                files with {{TOKEN}} placeholders
 netlify.toml   Publish directory for Netlify deploys
-out/gemini/    Capsule tree (gemtext + gmisub index + atom.xml)
+out/gemini/    Capsule tree (gemtext + gmisub index + atom + robots + favicon.txt)
 out/www/       Site tree (HTML + tags + sitemap + atom + robots + sitemap.xml)
+dist/          Tarballs written by `lowpress pack`
 ```
 
 `posts/` is optional; a pages-only site builds fine. The same goes for `pages/`.
