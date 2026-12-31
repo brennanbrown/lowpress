@@ -8,6 +8,7 @@ https_base: https://example.com/~you/
 gemini_link_mode: noref
 theme: style
 og_image: og.png
+favicon_emoji: 🌱
 
 code_license: AGPL-3.0-or-later
 code_license_url: https://www.gnu.org/licenses/agpl-3.0.html

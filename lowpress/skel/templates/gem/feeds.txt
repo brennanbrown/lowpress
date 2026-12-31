@@ -1,0 +1,15 @@
+== robots
+User-agent: archiver
+Disallow:
+
+User-agent: indexer
+Disallow:
+
+User-agent: researcher
+Disallow:
+
+User-agent: webproxy
+Disallow: /
+
+User-agent: *
+Disallow:

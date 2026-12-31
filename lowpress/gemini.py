@@ -14,6 +14,10 @@ def write_gemini(posts, cfg, tree, pages=None):
     tree.mkdir(parents=True, exist_ok=True)
     if ASSETS.is_dir():
         shutil.copytree(ASSETS, tree, dirs_exist_ok=True)
+    (tree / "robots.txt").write_text(render("gem/feeds.txt", "robots") + "\n")
+    emoji = cfg.get("favicon_emoji")
+    if emoji and not (tree / "favicon.txt").exists():
+        (tree / "favicon.txt").write_text(str(emoji) + "\n")
     for p in posts:
         tag_block = "".join(
             render("gem/post.gmi", "tag_link", SLUG=tag_slug(t), TAG=t) + "\n" for t in p.tags)
