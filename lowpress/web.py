@@ -1,4 +1,5 @@
 import html
+import posixpath
 import shutil
 
 from .convert import to_html_fragment
@@ -8,9 +9,9 @@ from .feed import write_atom
 
 def nav_html(cfg, prefix, pages):
     items = "".join(
-        render("web/shell.html", "nav_item", HREF=f"{prefix}{pg['name']}.html",
+        render("web/shell.html", "nav_item", HREF=f"{prefix}{pg['rel']}.html",
                LABEL=html.escape(pg["title"]))
-        for pg in pages if pg.get("nav", True))
+        for pg in pages if pg.get("nav", True) and pg["name"] != "index")
     return render("web/shell.html", "nav", PREFIX=prefix, PAGES=items)
 
 def tag_link(t, prefix):
@@ -40,14 +41,14 @@ def sitemap_html(cfg, prefix, pages, tags):
         return render("web/pages.html", "sitemap_item", HREF=href, TITLE=html.escape(title), SUB=sub)
     items = [item(f"{prefix}index.html", "home")]
     for pg in pages:
-        if pg.get("parent"):
+        if pg.get("parent") or pg["name"] == "index":
             continue
         sub = ""
         if pg["name"] in kids:
             sub = "\n" + render("web/pages.html", "sitemap_list", ITEMS="".join(
-                item(f"{prefix}{c['name']}.html", c["title"])
+                item(f"{prefix}{c['rel']}.html", c["title"])
                 for c in kids[pg["name"]]))
-        items.append(item(f"{prefix}{pg['name']}.html", pg["title"], sub))
+        items.append(item(f"{prefix}{pg['rel']}.html", pg["title"], sub))
     tsub = ""
     if tags:
         tsub = "\n" + render("web/pages.html", "sitemap_list", ITEMS="".join(
@@ -114,24 +115,46 @@ def write_html(posts, cfg, tree, css="", pages=None):
                        og_type="article", favicon=favicon, og_image=og_image))
 
     titles = {pg["name"]: pg["title"] for pg in pages}
+    rels = {pg["name"]: pg["rel"] for pg in pages}
+    home = next((pg for pg in pages if pg["name"] == "index"), None)
     for pg in pages:
+        if pg["name"] == "index":
+            continue
         parent = pg.get("parent")
-        back = back_html(
-            f"{parent}.html" if parent else "index.html",
-            titles.get(parent, parent) if parent else "home")
+        depth = pg["rel"].count("/")
+        prefix = "../" * depth
+        if parent and parent in rels:
+            back = back_html(
+                posixpath.relpath(rels[parent] + ".html",
+                                  posixpath.dirname(pg["rel"]) or "."),
+                titles[parent])
+        else:
+            back = back_html(
+                posixpath.relpath("index.html",
+                                  posixpath.dirname(pg["rel"]) or "."),
+                "home")
         body = render("web/pages.html", "page", TITLE=html.escape(pg["title"]),
                       BODY=to_html_fragment(pg["body"]), BACK=back)
-        (tree / f"{pg['name']}.html").write_text(
-            shell_html(cfg, pg["title"], body, desc=pg["title"], css=css, pages=pages,
-                       tags=tags, path=f"{pg['name']}.html", favicon=favicon, og_image=og_image))
+        out = tree / f"{pg['rel']}.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(
+            shell_html(cfg, pg["title"], body, desc=pg["title"], prefix=prefix,
+                       css=css, pages=pages, tags=tags, path=f"{pg['rel']}.html",
+                       favicon=favicon, og_image=og_image))
 
-    items = "\n".join(post_item_html(p, "") for p in posts)
-    listing = render("web/pages.html", "post_list", ITEMS=items) if posts else ""
-    intro = render("web/pages.html", "intro", TEXT=html.escape(cfg["intro"])) + "\n" if cfg["intro"] else ""
-    body = render("web/pages.html", "index", TITLE=html.escape(cfg["title"]),
-                  INTRO=intro, LISTING=listing)
+    if home:
+        body = render("web/pages.html", "page", TITLE=html.escape(home["title"]),
+                      BODY=to_html_fragment(home["body"]), BACK="")
+        index_title = home["title"]
+    else:
+        items = "\n".join(post_item_html(p, "") for p in posts)
+        listing = render("web/pages.html", "post_list", ITEMS=items) if posts else ""
+        intro = render("web/pages.html", "intro", TEXT=html.escape(cfg["intro"])) + "\n" if cfg["intro"] else ""
+        body = render("web/pages.html", "index", TITLE=html.escape(cfg["title"]),
+                      INTRO=intro, LISTING=listing)
+        index_title = cfg["title"]
     (tree / "index.html").write_text(shell_html(
-        cfg, cfg["title"], body, css=css, pages=pages, tags=tags,
+        cfg, index_title, body, css=css, pages=pages, tags=tags,
         favicon=favicon, og_image=og_image))
 
     (tree / "sitemap.html").write_text(shell_html(
@@ -165,7 +188,7 @@ def write_crawler_files(posts, cfg, tree, pages=None):
     base = cfg["https_base"].rstrip("/") + "/"
     (tree / "robots.txt").write_text(render("web/feeds.txt", "robots", BASE=base) + "\n")
     urls = [("", None), ("sitemap.html", None), ("tags/index.html", None)]
-    urls += [(f"{pg['name']}.html", None) for pg in pages]
+    urls += [(f"{pg['rel']}.html", None) for pg in pages if pg["name"] != "index"]
     urls += [(f"posts/{p.name}.html", p.date) for p in posts]
     urls += [(f"tags/{tag_slug(t)}.html", None) for t in collect_tags(posts)]
     entries = []
