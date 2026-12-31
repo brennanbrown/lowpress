@@ -20,6 +20,7 @@ This page is `nav: false` with `parent: guide`, so it stays out of the nav and l
 - `gemini_link_mode`: how `lowdown` places links in gemtext. One of `noref`, `default`, `end`.
 - `theme`: which `themes/<name>.css` to use.
 - `og_image`: a file in `assets/` used for `og:image` and the twitter card. 1200x630 pixels is the usual size.
+- `favicon_emoji`: a single emoji written to `favicon.txt` in the gemini tree, the capsule favicon convention.
 - `code_license`, `code_license_url`, `writing_license`, `writing_license_url`: the footer lines.
 
 `og:title`, `og:description`, `og:type` (`article` for posts, `website` otherwise), `og:url`, and `og:site_name` are emitted on every page from existing values.
@@ -28,6 +29,12 @@ This page is `nav: false` with `parent: guide`, so it stays out of the nav and l
 
 Files in `assets/` are copied to the root of both output trees.
 A `favicon.svg`, `favicon.png`, or `favicon.ico` there will be used for all HTML pages.
+A `favicon.txt` there overrides the `favicon_emoji` config for the capsule,
+and the scaffold ships a `.well-known/security.txt` to fill in.
+
+The gemini tree also gets a `robots.txt` using the capsule convention
+of virtual user-agents (archiver, indexer, researcher, webproxy).
+It lives in `templates/gem/feeds.txt`.
 
 ## Frontmatter
 
@@ -53,7 +60,7 @@ Posts and pages share the same keys:
 - `pages.html` (pages, index, tags, sitemap)
 - `feeds.txt` (robots, sitemap.xml, atom).
 
-`templates/gem/` contains three files: `post.gmi`, `pages.gmi`, `tags.gmi`.
+`templates/gem/` contains four files: `post.gmi`, `pages.gmi`, `tags.gmi`, `feeds.txt`.
 
 Each file groups related fragments as `== name` sections with `{{TOKEN}}` placeholders.
 A site with no `templates/` directory builds from the defaults packaged with Lowpress.

@@ -41,7 +41,7 @@ lowpress
 lowpress serve
 ```
 
-`lowpress new` asks for the site title, author, and base urls. `lowpress` builds `out/gemini/` and `out/www/`. `lowpress serve` previews the web tree at `http://localhost:8000/`. `lowpress doctor` checks the config and dependencies. `lowpress themes` renders the site once per css file under `out/themes/`, and `lowpress clean` removes `out/`.
+`lowpress new` asks for the site title, author, and base urls. `lowpress` builds `out/gemini/` and `out/www/`. `lowpress serve` previews the web tree at `http://localhost:8000/`. `lowpress doctor` checks the config and dependencies. `lowpress themes` renders the site once per css file under `out/themes/`, `lowpress pack` bundles the output as tarballs, and `lowpress clean` removes `out/`.
 
 ## Content
 
@@ -68,5 +68,7 @@ netlify deploy --dir=out/www --prod
 ```
 
 The scaffold includes `netlify.toml` with `publish` set to `out/www`, which also covers git-connected deploys where `out/www/` is committed.
+
+For SourceHut Pages, `lowpress pack` bundles each tree as `dist/site.tar.gz` and `dist/capsule.tar.gz`, which `hut` can publish directly.
 
 Site values, themes, templates, and the full frontmatter list are on the [customizing](customizing.html) page.

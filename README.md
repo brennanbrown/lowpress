@@ -66,7 +66,9 @@ serving out/www at http://localhost:8000/ (ctrl-c to stop)
 ```
 
 `lowpress themes` renders the site once per `themes/*.css` under
-`out/themes/` for side-by-side comparison. `lowpress clean` removes `out/`.
+`out/themes/` for side-by-side comparison. `lowpress pack` bundles each
+tree as `dist/site.tar.gz` and `dist/capsule.tar.gz` (what SourceHut
+Pages expects). `lowpress clean` removes `out/`.
 
 The scaffolded site documents itself on its `guide` and `customizing`
 pages: install, content model, every `site.yaml` key, frontmatter,
