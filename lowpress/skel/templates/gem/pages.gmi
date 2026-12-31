@@ -7,7 +7,7 @@
 
 ------------------------------------------------------------
 
-{{PARENT}}=> index.gmi Back to {{TITLE}}
+{{PARENT}}=> {{HOME}} Back to {{TITLE}}
 
 == index
 # {{TITLE}}
@@ -19,6 +19,11 @@
 == page_list
 
 ## Elsewhere
+
+{{ITEMS}}
+
+== gemlog
+# {{TITLE}}
 
 {{ITEMS}}
 
