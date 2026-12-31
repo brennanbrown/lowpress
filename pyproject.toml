@@ -35,4 +35,4 @@ lowpress = "lowpress.main:main"
 include = ["lowpress*"]
 
 [tool.setuptools.package-data]
-lowpress = ["skel/**/*", "skel/**/.*", "theme_lab.html"]
+lowpress = ["skel/**/*", "skel/**/.*", "skel/**/.*/**", "theme_lab.html"]
