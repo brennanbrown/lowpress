@@ -64,7 +64,7 @@ pipx ensurepath
 
 (`pipx install .` from a clone builds from source instead.)
 
-Or skip installing anything and run the container — `lowdown` is bundled:
+Or skip installing anything and run the container, as `lowdown` is bundled:
 
 ```sh
 docker run -v "$PWD:/site" ghcr.io/brennanbrown/lowpress build
@@ -112,6 +112,8 @@ the site, change `pip install -q .` to `pip install -q lowpress`, and
 add `command = "bash netlify-build.sh"` to the site's `netlify.toml`.
 It extracts the lowdown Debian packages and builds; the demo site runs
 the same recipe.
+
+### SourceHut Pages
 
 For SourceHut Pages: `lowpress pack`, then
 `hut pages publish -d yourdomain dist/site.tar.gz` (web) and the same

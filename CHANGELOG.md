@@ -5,8 +5,8 @@
 ### Added
 
 - Multi-arch container image published to ghcr.io on each release:
-  `docker run -v "$PWD:/site" ghcr.io/brennanbrown/lowpress build` —
-  `lowdown` is bundled, so no local dependency.
+  `docker run -v "$PWD:/site" ghcr.io/brennanbrown/lowpress build` with
+  `lowdown` bundled, so no local dependency.
 
 ## 0.2.1
 

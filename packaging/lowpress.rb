@@ -3,8 +3,8 @@ class Lowpress < Formula
 
   desc "One markdown folder, two protocols: static site generator for web and gemini"
   homepage "https://github.com/brennanbrown/lowpress"
-  url "https://files.pythonhosted.org/packages/07/52/8c208bd4b4568dc8f7823cf3c327555d309eb2afa8bd1313ec0522b0d375/lowpress-0.2.1.tar.gz"
-  sha256 "de39018eb39d862bafdeb9b62a441c3f226ef29a9963d9ae6677fbf2fbd97134"
+  url "https://files.pythonhosted.org/packages/34/66/034b7004c277a60e371b6825424820a7538799d79b32409cd3df3c35d048/lowpress-0.2.2.tar.gz"
+  sha256 "5e3cdefa1c8fa79d2ff80ae56929836966130f9febadb9cf0b9ccc251138e4df"
   license "AGPL-3.0-or-later"
 
   depends_on "lowdown"
