@@ -1,12 +1,12 @@
-# contributing
+# Contributing
 
 Issues and pull requests are welcome. Keep them small: one fix or one feature each.
 
-## bugs
+## Bugs
 
 Include the `lowpress` version (`pipx list`), your `site.yaml`, and the command that failed. If a build emits wrong html or gemtext, name the file under `out/` and what it should have been.
 
-## development setup
+## Development setup
 
 ```sh
 git clone <repo-url>
@@ -24,7 +24,7 @@ lowpress new /tmp/site && cd /tmp/site && lowpress
 
 `out/www/` and `out/gemini/` hold the rendered output. `lowpress themes`, `lowpress serve`, and `lowpress clean` should also run without errors.
 
-## project rules
+## Project rules
 
 - No comments or docstrings in code. The scaffolded demo site is the documentation: user-facing behavior is explained in `lowpress/skel/pages/` and `lowpress/skel/posts/`, not in source.
 - Markup goes in `lowpress/skel/templates/` (`web/` for html and feeds, `gem/` for gemtext) as `==` sections with `{{TOKEN}}` placeholders, not in python f-strings.

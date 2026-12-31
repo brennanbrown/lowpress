@@ -1,6 +1,6 @@
 title: my site
 author: your name
-intro: a sentence or two that goes under the title on the index page.
+intro: A sentence or two that goes under the title on the index page.
 
 gemini_base: gemini://example.com/~you/
 https_base: https://example.com/~you/

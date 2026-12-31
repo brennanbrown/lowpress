@@ -2,10 +2,10 @@
 title: about
 ---
 
-This is an undated page. Files in `pages/` will be root-level `about.html` / `about.gmi` and be added
-to the top nav automatically.
+This is an undated page. Files in `pages/` render to the site root (`about.md` becomes
+`about.html` and `about.gmi`) and join the top nav automatically.
 
-The flag `nav: false` can be used. The flag `parent: name` will add a backlink at another page instead
-of the homepage at the bottom of the page.
+`nav: false` removes a page from the top nav. `parent: name` points the bottom link
+back to that page instead of the index.
 
 The [customizing](customizing.html) page has a full frontmatter list.

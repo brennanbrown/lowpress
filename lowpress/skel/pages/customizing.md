@@ -9,7 +9,7 @@ The Lowpress configuration has four kinds of editable files:
 - `site.yaml` for values
 - `themes/` for css
 - `templates/` for markup
-- `assets/` for static files.
+- `assets/` for static files
 
 This page is `nav: false` with `parent: guide`, so it stays out of the nav and links back to the guide.
 
@@ -27,9 +27,9 @@ This page is `nav: false` with `parent: guide`, so it stays out of the nav and l
 ## assets/
 
 Files in `assets/` are copied to the root of both output trees.
-A `favicon.svg`, `favicon.png`, or `favicon.ico` there will be used for all html pages.
+A `favicon.svg`, `favicon.png`, or `favicon.ico` there will be used for all HTML pages.
 
-## frontmatter
+## Frontmatter
 
 Posts and pages share the same keys:
 
@@ -42,18 +42,18 @@ Posts and pages share the same keys:
 
 ## themes/
 
-`themes/<name>.css` is inlined into a `<style>` element on every html page. `theme:` in `site.yaml` selects one. `lowpress themes` builds the site once per css file under `out/themes/` with a picker page at `out/themes/index.html`.
+`themes/<name>.css` is inlined into a `<style>` element on every HTML page. `theme:` in `site.yaml` selects one. `lowpress themes` builds the site once per css file under `out/themes/` with a picker page at `out/themes/index.html`.
 
 ## templates/
 
 `templates/web/` contains four files:
 
-- `shell.html` (page chrome: nav, favicon, og tags)
+- `shell.html` (page chrome: nav, favicon, OG tags)
 - `post.html` (the post page and its meta/tag bits)
 - `pages.html` (pages, index, tags, sitemap)
 - `feeds.txt` (robots, sitemap.xml, atom).
 
 `templates/gem/` contains three files: `post.gmi`, `pages.gmi`, `tags.gmi`.
 
-Each file groups related fragments as `== name` sections with `{{TOKEN}}` placeholders.s
+Each file groups related fragments as `== name` sections with `{{TOKEN}}` placeholders.
 A site with no `templates/` directory builds from the defaults packaged with Lowpress.

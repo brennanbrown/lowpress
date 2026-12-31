@@ -2,7 +2,7 @@
 title: guide
 ---
 
-Lowpress builds one folder of markdown into two sites: `out/www/` (a https website) and `out/gemini/` (a gemini capsule).
+Lowpress builds one folder of markdown into two sites: `out/www/` (an HTTPS website) and `out/gemini/` (a Gemini capsule).
 
 ```
  █████
@@ -18,9 +18,9 @@ Lowpress builds one folder of markdown into two sites: `out/www/` (a https websi
                                      ░░░░░
 ```
 
-## install
+## Install
 
-Two packages: `pipx` runs Lowpress, `lowdown` converts the markdown.
+Two packages: `pipx` runs Lowpress, `lowdown` converts the Markdown.
 
 | platform | command |
 |----------|---------|
@@ -30,9 +30,9 @@ Two packages: `pipx` runs Lowpress, `lowdown` converts the markdown.
 | Fedora | `sudo dnf install pipx lowdown` |
 | NetBSD | `pkgin install pipx lowdown` |
 
-then `pipx install lowpress` (or `pipx install .` from a clone).
+Then `pipx install lowpress` (or `pipx install .` from a clone).
 
-## first build
+## First build
 
 ```sh
 lowpress new mysite
@@ -43,15 +43,15 @@ lowpress serve
 
 `lowpress new` asks for the site title, author, and base urls. `lowpress` builds `out/gemini/` and `out/www/`. `lowpress serve` previews the web tree at `http://localhost:8000/`. `lowpress doctor` checks the config and dependencies. `lowpress themes` renders the site once per css file under `out/themes/`, and `lowpress clean` removes `out/`.
 
-## content
+## Content
 
 - `posts/YYYY-MM-DD-slug.md` are dated entries, listed newest first on the index.
-- `pages/name.md` are undated pages. Each joins the top nav unless it sets `nav: false`.
+- `pages/name.md` is an undated page. Each joins the top nav unless it sets `nav: false`.
 - `draft: true` in frontmatter skips the file at build time. `posts/2026-01-02-scratchpad.md` in this scaffold is a draft.
-- `fixtures/` holds markdown for `lowpress themes`. It doesn't publishes.
+- `fixtures/` holds markdown for `lowpress themes`. It doesn't publish.
 - `assets/` holds static files copied to the root of both output trees.
 
-## deploy
+## Deploy
 
 Both output trees are static files. Copy each to its host:
 

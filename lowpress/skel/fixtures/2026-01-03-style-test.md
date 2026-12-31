@@ -7,13 +7,13 @@ Fixture for `lowpress themes`: this file never publishes to `out/www` or
 `out/gemini`, but the theme lab renders it once per `themes/*.css` so you
 can compare themes. Delete `fixtures/` if not needed.
 
-## headings and emphasis
+## Headings and emphasis
 
 Body text with **bold**, *italic*, `inline code`, and a
 [link](https://example.com). Long unbroken tokens like
 https://example.com/a/very/long/url/that/keeps/going/and/going test overflow.
 
-## lists
+## Lists
 
 - first
 - second
@@ -22,12 +22,12 @@ https://example.com/a/very/long/url/that/keeps/going/and/going test overflow.
 1. ordered
 2. items
 
-## quote
+## Quote
 
 > a blockquote spanning
 > two lines
 
-## code
+## Code
 
 ```
 pre { overflow-x: auto }
