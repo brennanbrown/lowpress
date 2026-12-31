@@ -135,7 +135,7 @@ def write_html(posts, cfg, tree, css="", pages=None):
         favicon=favicon, og_image=og_image))
 
     (tree / "sitemap.html").write_text(shell_html(
-        cfg, "sitemap",
+        cfg, "Sitemap",
         render("web/pages.html", "sitemap_page", SITEMAP=sitemap_html(cfg, "", pages, tags)),
         css=css, pages=pages, tags=tags, path="sitemap.html",
         favicon=favicon, og_image=og_image))
@@ -145,14 +145,14 @@ def write_html(posts, cfg, tree, css="", pages=None):
                COUNT=len(tags[t]))
         for t in sorted(tags))
     (tree / "tags" / "index.html").write_text(
-        shell_html(cfg, "tags", render("web/pages.html", "tags", ITEMS=rows),
+        shell_html(cfg, "Tags", render("web/pages.html", "tags", ITEMS=rows),
                    prefix="../", css=css, pages=pages, tags=tags,
                    path="tags/index.html", favicon=favicon, og_image=og_image))
     for tag, tagged in tags.items():
         items = "\n".join(post_item_html(p, "../") for p in tagged)
         (tree / "tags" / f"{tag_slug(tag)}.html").write_text(
-            shell_html(cfg, f"tag: {tag}",
-                       render("web/pages.html", "tag", TAG=html.escape(tag), ITEMS=items)),
+            shell_html(cfg, f"Tag: {tag}",
+                       render("web/pages.html", "tag", TAG=html.escape(tag), ITEMS=items),
                        prefix="../", css=css, pages=pages, tags=tags,
                        path=f"tags/{tag_slug(tag)}.html",
                        favicon=favicon, og_image=og_image))
