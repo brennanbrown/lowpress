@@ -55,6 +55,17 @@ def new_site(target, assume_yes=False):
             enc = yaml.safe_dump(val).strip()
             text = re.sub(rf"^{key}:.*$", f"{key}: {enc}", text, flags=re.M)
         yaml_path.write_text(text)
+    openssl = shutil.which("openssl")
+    if openssl:
+        key = target / "identity.key"
+        pem = target / "assets" / "identity.pem"
+        ok = subprocess.run(
+            [openssl, "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+             "-keyout", str(key), "-out", str(pem), "-days", "36500",
+             "-subj", "/CN=lowpress"], capture_output=True)
+        if ok.returncode != 0:
+            pem.unlink(missing_ok=True)
+            key.unlink(missing_ok=True)
     print("next: cd into it, `lowpress build && lowpress serve`")
 
 def collect_posts():

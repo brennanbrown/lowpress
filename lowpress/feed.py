@@ -9,7 +9,7 @@ def write_atom(posts, cfg, tree, base):
     updated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     entries = []
     for p in posts:
-        url = base + (f"{p.name}.gmi" if base.startswith("gemini:")
+        url = base + (f"gemlog/{p.name}.gmi" if base.startswith("gemini:")
                       else f"posts/{p.name}.html")
         entries.append(render("web/feeds.txt", "atom_entry",
                               TITLE=html.escape(p.title),
