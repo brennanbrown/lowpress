@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1
+
+### Added
+
+- PyPI trusted publishing: releases now publish from GitHub Actions via
+  OIDC with Sigstore provenance attestations — no API tokens.
+
+### Fixed
+
+- README badges carry `cacheSeconds` so GitHub's camo proxy serves fresh
+  images.
+
 ## 0.2.0
 
 ### Added
