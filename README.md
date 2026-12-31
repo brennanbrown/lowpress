@@ -22,6 +22,8 @@ Markdown, CSS, and templates you can read and edit.
 ![python >=3.9](https://img.shields.io/badge/python-%3E%3D3.9-black)
 ![runtime deps: 1](https://img.shields.io/badge/runtime%20deps-1-black)
 
+Demo: [lowpress.netlify.app](https://lowpress.netlify.app) is built by Lowpress on every commit.
+
 ## What it does
 
 - Dated entries in `posts/`, undated pages in `pages/`, YAML frontmatter on both
@@ -92,7 +94,14 @@ rsync -avz out/gemini/ user@server:public_gemini/
 ```
 
 For Netlify: `netlify deploy --dir=out/www --prod`, or commit `out/www/`
-and let the bundled `netlify.toml` set the publish directory.
+(remove `out/` from `.gitignore`) and let the bundled `netlify.toml`
+set the publish directory.
+
+To build on Netlify instead, copy `netlify-build.sh` from this repo into
+the site, change `pip install -q .` to `pip install -q lowpress`, and
+add `command = "bash netlify-build.sh"` to the site's `netlify.toml`.
+It extracts the lowdown Debian packages and builds; the demo site runs
+the same recipe.
 
 For SourceHut Pages: `lowpress pack`, then
 `hut pages publish -d yourdomain dist/site.tar.gz` (web) and the same

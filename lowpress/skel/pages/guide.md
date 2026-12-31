@@ -67,7 +67,7 @@ lowpress
 netlify deploy --dir=out/www --prod
 ```
 
-The scaffold includes `netlify.toml` with `publish` set to `out/www`, which also covers git-connected deploys where `out/www/` is committed.
+This repo includes `netlify.toml` with `publish` set to `out/www`. For git-connected deploys, commit `out/www/` remove `out/` from `.gitignore` first. To build on Netlify instead, copy `netlify-build.sh` from the Lowpress repository, change `pip install -q .` to `pip install -q lowpress`, and add `command = "bash netlify-build.sh"` to the site's `netlify.toml`.
 
 For SourceHut Pages, `lowpress pack` bundles each tree as `dist/site.tar.gz` and `dist/capsule.tar.gz`, which `hut` can publish directly.
 

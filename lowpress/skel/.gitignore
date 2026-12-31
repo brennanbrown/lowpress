@@ -1,3 +1,4 @@
+# remove out/ to commit the built site for git-connected deploys
 out/
 dist/
 __pycache__/
