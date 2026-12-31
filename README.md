@@ -12,15 +12,15 @@
                                      ░░░░░
 ```
 
-**One Markdown folder, two protocols.** A small static site generator that
-builds the same content as a website (`out/www/`) and a Gemini capsule
-(`out/gemini/`). One YAML file of configuration. Everything is
-Markdown, CSS, and templates you can read and edit.
+**One Markdown folder, two protocols.** A tiny static site generator that
+builds the same content as a http website (`out/www/`) and a Gemini capsule
+(`out/gemini/`). There's a YAML file for configuration. Navigation is automatically
+generated. Everything is Markdown, CSS, and templates designed to be accessible.
 
-![pypi](https://img.shields.io/pypi/v/lowpress?color=black)
-![license: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-black)
-![python >=3.9](https://img.shields.io/badge/python-%3E%3D3.9-black)
-![runtime deps: 1](https://img.shields.io/badge/runtime%20deps-1-black)
+![pypi](https://img.shields.io/pypi/v/lowpress?color=black&cacheSeconds=300)
+![license: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-black&cacheSeconds=300)
+![python >=3.9](https://img.shields.io/badge/python-%3E%3D3.9-black&cacheSeconds=300)
+![runtime deps: 1](https://img.shields.io/badge/runtime%20deps-1-black&cacheSeconds=300)
 
 Demo: [lowpress.netlify.app](https://lowpress.netlify.app) is built by Lowpress on every commit.
 
@@ -33,7 +33,7 @@ Demo: [lowpress.netlify.app](https://lowpress.netlify.app) is built by Lowpress 
 - The capsule side follows Gemini conventions too: `robots.txt` with the virtual user-agents, a `favicon.txt` emoji, and a scaffolded `.well-known/security.txt`
 - Every piece of output markup sits in `templates/web/` and `templates/gem/`, in `==` sectioned files with `{{TOKEN}}` placeholders. Delete the directory and the bundled defaults take over
 - Pages can declare `nav: false` and `parent:` for nav order and back links
-- No JavaScript, no tracking, no build step for readers
+- There's no JavaScript, no tracking, no build step for readers
 
 ## Install
 
@@ -52,6 +52,8 @@ Markdown.
 | Arch     | `sudo pacman -S python-pipx lowdown` |
 | Fedora   | `sudo dnf install pipx lowdown` |
 | NetBSD   | `pkgin install pipx lowdown` |
+
+(AUR package pending, use `pipx` for now.)
 
 Then:
 
@@ -77,7 +79,7 @@ serving out/www at http://localhost:8000/ (ctrl-c to stop)
 `lowpress themes` renders the site once per `themes/*.css` under
 `out/themes/` for side-by-side comparison. `lowpress pack` bundles each
 tree as `dist/site.tar.gz` and `dist/capsule.tar.gz` (what SourceHut
-Pages expects). `lowpress doctor` sanity-checks the site directory.
+Pages requires). `lowpress doctor` sanity-checks the site directory.
 `lowpress clean` removes `out/`.
 
 The scaffolded site documents itself on its `guide` and `customizing`
@@ -86,12 +88,14 @@ themes, and templates.
 
 ## Deploy
 
-Both output trees are static files. Copy each to its host:
+Both outputs are static files. Copy each to its host:
 
 ```sh
 rsync -avz out/www/    user@server:public_html/
 rsync -avz out/gemini/ user@server:public_gemini/
 ```
+
+### Netlify
 
 For Netlify: `netlify deploy --dir=out/www --prod`, or commit `out/www/`
 (remove `out/` from `.gitignore`) and let the bundled `netlify.toml`
@@ -112,15 +116,15 @@ for `dist/capsule.tar.gz` (Gemini).
 ```
 site.yaml      Title, author, intro, base URLs, link mode, theme, licenses
 posts/         Entries: YYYY-MM-DD-slug.md with YAML frontmatter
-pages/         Undated pages; join the slash-separated nav
-themes/        <name>.css files; `theme:` in site.yaml picks one
-fixtures/      Unpublished .md rendered inside `lowpress themes` (design lab)
-assets/        Static files copied to both output trees (favicon, og image)
-templates/     web/ + gem/: output fragments grouped into == sectioned
+pages/         Undated pages, added to nav by default
+themes/        <name>.css files, `theme:` in site.yaml
+fixtures/      Unpublished .md inside `lowpress themes` (design lab)
+assets/        Static files copied to both output folders (favicon, og image)
+templates/     web/ + gem/: output grouped into "==" sectioned
                files with {{TOKEN}} placeholders
 netlify.toml   Publish directory for Netlify deploys
-out/gemini/    Capsule tree (gemtext + gmisub index + atom + robots + favicon.txt)
-out/www/       Site tree (HTML + tags + sitemap + atom + robots + sitemap.xml)
+out/gemini/    Capsule (gemtext + gmisub index + atom + robots + favicon.txt)
+out/www/       Site (HTML + tags + sitemap + atom + robots + sitemap.xml)
 dist/          Tarballs written by `lowpress pack`
 ```
 
@@ -130,7 +134,7 @@ dist/          Tarballs written by `lowpress pack`
 
 ```yaml
 ---
-title: my post
+title: my example post
 tags: [poetry, meta]
 draft: true
 date: 2026-01-02
