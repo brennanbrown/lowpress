@@ -67,13 +67,18 @@ def template_sections(text):
 
 def load_templates(fname):
     if fname not in _TPL:
-        site = TEMPLATES / fname
         try:
-            text = (site.read_text() if site.exists()
-                    else (SKEL / "templates" / fname).read_text())
+            sections = template_sections(
+                (SKEL / "templates" / fname).read_text())
         except OSError as e:
             sys.exit(f"error: cannot read template {fname}: {e}")
-        _TPL[fname] = template_sections(text)
+        site = TEMPLATES / fname
+        if site.exists():
+            try:
+                sections.update(template_sections(site.read_text()))
+            except OSError as e:
+                sys.exit(f"error: cannot read template {fname}: {e}")
+        _TPL[fname] = sections
     return _TPL[fname]
 
 def render(fname, section, **tokens):
@@ -147,31 +152,51 @@ def load_pages():
     if not PAGES.is_dir():
         return []
     pages = []
-    for f in sorted(PAGES.glob("*.md")):
+    for f in sorted(PAGES.rglob("*.md")):
         try:
             meta, body = split_frontmatter(f.read_text(), f.name)
         except (OSError, UnicodeDecodeError, ValueError) as e:
             print(f"warning: skipping {f.name}: {e}", file=sys.stderr)
             continue
-        if f.stem in RESERVED_NAMES:
+        rel = f.relative_to(PAGES).with_suffix("").as_posix()
+        parts = rel.split("/")
+        name = "/".join(parts[:-1]) if parts[-1] == "index" and len(parts) > 1 else rel
+        if name in RESERVED_NAMES and name != "index":
             print(f"warning: pages/{f.name} is shadowed by the generated "
-                  f"{f.stem} page", file=sys.stderr)
+                  f"{name} page", file=sys.stderr)
+            continue
+        if parts[0] in RESERVED_NAMES - {"index"}:
+            print(f"warning: pages/{f.name} collides with the generated "
+                  f"{parts[0]} tree", file=sys.stderr)
             continue
         nav = str(meta.get("nav", "true")).lower() not in ("false", "no", "0")
         parent = meta.get("parent")
         pages.append({
-            "name": f.stem,
-            "title": str(meta.get("title") or f.stem.replace("-", " ")),
+            "name": name,
+            "rel": rel,
+            "title": str(meta.get("title") or name.replace("-", " ")),
             "body": body,
             "nav": nav,
             "parent": str(parent) if parent else None,
         })
-    names = {p["name"] for p in pages}
+    names = set()
+    uniq = []
+    for p in pages:
+        if p["name"] in names:
+            print(f"warning: pages/{p['rel']}.md collides with another "
+                  f"page named '{p['name']}'", file=sys.stderr)
+            continue
+        names.add(p["name"])
+        uniq.append(p)
+    pages = uniq
     for p in pages:
         if p["parent"] and p["parent"] not in names:
-            print(f"warning: pages/{p['name']}.md has parent '{p['parent']}' "
+            print(f"warning: pages/{p['rel']}.md has parent '{p['parent']}' "
                   "which does not exist", file=sys.stderr)
     return pages
+
+def find_page(pages, name):
+    return next((p for p in pages if p["name"] == name), None)
 
 def minify_css(css):
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
