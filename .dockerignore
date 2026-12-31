@@ -1,0 +1,8 @@
+.git
+.github
+out
+dist
+archive
+demo
+.venv
+.lowdown-debs

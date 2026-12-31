@@ -64,6 +64,12 @@ pipx ensurepath
 
 (`pipx install .` from a clone builds from source instead.)
 
+Or skip installing anything and run the container — `lowdown` is bundled:
+
+```sh
+docker run -v "$PWD:/site" ghcr.io/brennanbrown/lowpress build
+```
+
 ## Use
 
 ```sh
