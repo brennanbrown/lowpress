@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lowpress"
 version = "0.2.2"
-description = "One markdown folder, two protocols: a static site generator for both the web and gemini"
+description = "One markdown folder, three sites: a static site generator for web, gemini, and retro browsers"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
@@ -36,3 +36,16 @@ include = ["lowpress*"]
 
 [tool.setuptools.package-data]
 lowpress = ["skel/**/*", "skel/**/.*", "skel/**/.*/**", "theme_lab.html"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
