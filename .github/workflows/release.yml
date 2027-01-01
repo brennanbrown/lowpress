@@ -17,6 +17,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install build && python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           attestations: true
@@ -50,3 +54,46 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  dist:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: bump packaging files
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: python packaging/bump.py "${VERSION#v}" "dist/lowpress-${VERSION#v}.tar.gz"
+      - name: commit packaging bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packaging/
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(release): bump packaging to ${VERSION#v} [skip ci]"
+          git push
+        env:
+          VERSION: ${{ github.ref_name }}
+      - name: bump homebrew tap formula
+        env:
+          GH_TOKEN: ${{ secrets.TAP_TOKEN }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "TAP_TOKEN not set; update brennanbrown/homebrew-tap manually"
+            exit 0
+          fi
+          sha=$(gh api repos/brennanbrown/homebrew-tap/contents/Formula/lowpress.rb -q .sha)
+          gh api -X PUT repos/brennanbrown/homebrew-tap/contents/Formula/lowpress.rb \
+            -f message="lowpress ${VERSION#v}" \
+            -f sha="$sha" \
+            -f content="$(base64 -w0 packaging/lowpress.rb)"
