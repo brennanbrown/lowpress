@@ -16,25 +16,25 @@ This page is `nav: false` with `parent: guide`, so it stays out of the nav and l
 ## site.yaml
 
 - `title`, `author`, `intro`: site identity, shown on the index page and in the footer.
-- `https_base`, `gemini_base`: the deployed URL of each tree, used for `atom.xml`, `robots.txt`, and `sitemap.xml`.
+- `https_base`, `gemini_base`: the deployed URL of each site, used for `atom.xml`, `robots.txt`, and `sitemap.xml`.
 - `gemini_link_mode`: how `lowdown` places links in gemtext. One of `noref`, `default`, `end`.
 - `theme`: which `themes/<name>.css` to use.
 - `og_image`: a file in `assets/` used for `og:image` and the twitter card. 1200x630 pixels is the usual size.
-- `favicon_emoji`: a single emoji written to `favicon.txt` in the gemini tree, the capsule favicon convention.
+- `favicon_emoji`: a single emoji written to `favicon.txt` in the gemini output, a capsule favicon convention.
 - `code_license`, `code_license_url`, `writing_license`, `writing_license_url`: the footer lines.
 
-`og:title`, `og:description`, `og:type` (`article` for posts, `website` otherwise), `og:url`, and `og:site_name` are emitted on every page from existing values.
+`og:title`, `og:description`, `og:type` (`article` for posts, `website` otherwise), `og:url`, and `og:site_name` are added to every page from existing values.
 
 ## assets/
 
-Files in `assets/` are copied to the root of both output trees.
+Files in `assets/` are copied to the root of both output folders.
 A `favicon.svg`, `favicon.png`, or `favicon.ico` there will be used for all HTML pages.
 A `favicon.txt` there overrides the `favicon_emoji` config for the capsule,
-and the scaffold ships a `.well-known/security.txt` to fill in.
+and `lowpress new` will also add a `.well-known/security.txt` to fill in.
 
-The gemini tree also gets a `robots.txt` using the capsule convention
+The gemini output also has a `robots.txt` using the capsule convention
 of virtual user-agents (archiver, indexer, researcher, webproxy).
-It lives in `templates/gem/feeds.txt`.
+It is in `templates/gem/feeds.txt`.
 
 ## Frontmatter
 
@@ -62,5 +62,7 @@ Posts and pages share the same keys:
 
 `templates/gem/` contains four files: `post.gmi`, `pages.gmi`, `tags.gmi`, `feeds.txt`.
 
-Each file groups related fragments as `== name` sections with `{{TOKEN}}` placeholders.
+`templates/oldweb/` mirrors `web/` and renders the a HTML 4.01 site (`oldweb: true` in `site.yaml`).
+
+Each file groups related markup as `== name` sections with `{{TOKEN}}` placeholders.
 A site with no `templates/` directory builds from the defaults packaged with Lowpress.

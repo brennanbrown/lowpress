@@ -2,7 +2,7 @@
 title: guide
 ---
 
-Lowpress builds one folder of markdown into two sites: `out/www/` (an HTTPS website) and `out/gemini/` (a Gemini capsule).
+Lowpress builds one folder of markdown into two sites: `out/www/` (an HTTPS website) and `out/gemini/` (a Gemini capsule). Enabling `oldweb: true` in the `site.yaml` config file generates a third site in `out/oldweb/` using HTML 4.01 for legacy browsers and old hardware.
 
 ```
  █████
@@ -20,7 +20,7 @@ Lowpress builds one folder of markdown into two sites: `out/www/` (an HTTPS webs
 
 ## Install
 
-Two packages: `pipx` runs Lowpress, `lowdown` converts the Markdown.
+Two packages are required: `pipx` runs Lowpress, `lowdown` converts the Markdown.
 
 | platform | command |
 |----------|---------|
@@ -41,26 +41,38 @@ lowpress
 lowpress serve
 ```
 
-`lowpress new` asks for the site title, author, and base urls. `lowpress` builds `out/gemini/` and `out/www/`. `lowpress serve` previews the web tree at `http://localhost:8000/`. `lowpress doctor` checks the config and dependencies. `lowpress themes` renders the site once per css file under `out/themes/`, `lowpress pack` bundles the output as tarballs, and `lowpress clean` removes `out/`.
+`lowpress new` will ask you for the site title, author, and base urls.
+
+`lowpress` generates `out/gemini/` and `out/www/`.
+
+`lowpress serve` previews the web output at `http://localhost:8000/`.
+
+`lowpress doctor` will check the config and dependencies.
+
+`lowpress themes` renders the site once per every css file in `out/themes/`.
+
+`lowpress pack` bundles the output as tarballs (adding `oldweb.tar.gz` when that's enabled and exists) for hosting a site on SourceHut Pages.
+
+`lowpress clean` removes `out/`.
 
 ## Content
 
 - `posts/YYYY-MM-DD-slug.md` are dated entries, listed newest first on the index.
-- `pages/name.md` is an undated page. Each joins the top nav unless it sets `nav: false`.
-- `draft: true` in frontmatter skips the file at build time. `posts/2026-01-02-scratchpad.md` in this scaffold is a draft.
-- `fixtures/` holds markdown for `lowpress themes`. It doesn't publish.
-- `assets/` holds static files copied to the root of both output trees.
+- `pages/name.md` are undated pages. Each is automatically added to the top nav unless the page has `nav: false`.
+- `draft: true` in frontmatter skips the file at build time. `posts/2026-01-02-scratchpad.md` in this demo site is a draft.
+- `fixtures/` contains markdown for `lowpress themes` which aren't published.
+- `assets/` contains static files copied to the root of both output folders.
 
 ## Deploy
 
-Both output trees are static files. Copy each to its host:
+Both output folders are static files. Copy each to its host:
 
 ```sh
 rsync -avz out/www/    user@server:public_html/
 rsync -avz out/gemini/ user@server:public_gemini/
 ```
 
-For Netlify, build locally and deploy the web tree:
+For Netlify, build locally and deploy `out/www`:
 
 ```sh
 lowpress
@@ -69,6 +81,6 @@ netlify deploy --dir=out/www --prod
 
 This repo includes `netlify.toml` with `publish` set to `out/www`. For git-connected deploys, commit `out/www/` remove `out/` from `.gitignore` first. To build on Netlify instead, copy `netlify-build.sh` from the Lowpress repository, change `pip install -q .` to `pip install -q lowpress`, and add `command = "bash netlify-build.sh"` to the site's `netlify.toml`.
 
-For SourceHut Pages, `lowpress pack` bundles each tree as `dist/site.tar.gz` and `dist/capsule.tar.gz`, which `hut` can publish directly.
+For SourceHut Pages, `lowpress pack` bundles each site as `dist/site.tar.gz` and `dist/capsule.tar.gz`, which `hut` can publish directly.
 
 Site values, themes, templates, and the full frontmatter list are on the [customizing](customizing.html) page.
