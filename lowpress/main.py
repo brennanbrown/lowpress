@@ -1,27 +1,43 @@
+import contextlib
+import os
+import re
 import shutil
 import socket
 import subprocess
 import sys
 import tarfile
+from concurrent.futures import ThreadPoolExecutor
 from importlib.resources import files
-
-import re
 
 import yaml
 
 from . import __version__
-from .convert import LOWDOWN_VERSION, to_gemtext
-from .core import (ASSETS, CONFIG, OUT, POSTS, ROOT, SKEL, THEMES, Post,
-                   load_config, load_pages, load_theme, require_site,
-                   template_sections)
+from .convert import LOWDOWN_VERSION, convert_bodies, to_gemtext
+from .core import (
+    ASSETS,
+    CONFIG,
+    OUT,
+    POSTS,
+    ROOT,
+    SKEL,
+    THEMES,
+    Post,
+    load_config,
+    load_pages,
+    load_theme,
+    require_site,
+    template_sections,
+)
 from .gemini import write_gemini
 from .web import write_html
 
-USAGE = """LOWPRESS: one command, two protocols (http + gemini from a markdown folder)
+USAGE = """LOWPRESS: one command, three outputs (http + gemini + oldweb, from a single markdown folder)
 
 usage:
   lowpress              build the site in the current directory
-  lowpress new <dir>    scaffold a new site (asks a few setup questions)
+  lowpress build [--www] [--gemini] [--oldweb]
+                      build only the given outputs
+  lowpress new <dir>    start a new site (asks a few setup questions)
   lowpress serve [port] serve out/www locally (default port 8000)
   lowpress themes       build every themes/*.css into out/themes/ (design lab)
   lowpress doctor       check the site config and dependencies
@@ -140,17 +156,42 @@ def doctor():
         sys.exit(1)
     print("all good")
 
-def build(cfg):
+def build(cfg, only=None):
     posts, skipped = collect_posts()
     pages = load_pages()
     if not posts and not pages:
         sys.exit("nothing to build: no posts/ entries or pages/ files")
-    css = load_theme(cfg["theme"])
-    write_gemini(posts, cfg, OUT / "gemini", pages)
-    write_html(posts, cfg, OUT / "www", css=css, pages=pages)
+    css = load_theme(cfg["theme"]) if "gemini" not in (only or ("www",)) else ""
+    oldweb = str(cfg.get("oldweb", "")).lower() in ("true", "yes", "1", "on")
+    targets = set(only) if only else {"gemini", "www"} | ({"oldweb"} if oldweb else set())
+    warm_conversions(posts, pages, cfg, targets)
+    if "gemini" in targets:
+        write_gemini(posts, cfg, OUT / "gemini", pages)
+    if "www" in targets:
+        write_html(posts, cfg, OUT / "www", css=css, pages=pages)
+    if "oldweb" in targets:
+        write_html(posts, cfg, OUT / "oldweb", pages=pages, family="oldweb")
     print(f"built {len(posts)} posts, {len(pages)} pages ({skipped} drafts skipped), theme={cfg['theme']}")
-    print(f"  gemini -> {OUT / 'gemini'}")
-    print(f"  www    -> {OUT / 'www'}")
+    for name in ("gemini", "www", "oldweb"):
+        if name in targets:
+            print(f"  {name:<7} -> {OUT / name}")
+
+def warm_conversions(posts, pages, cfg, targets):
+    jobs = []
+    mode = cfg["gemini_link_mode"]
+    bodies = [p.body for p in posts] + [pg["body"] for pg in pages]
+    chunk = 64
+    with ThreadPoolExecutor(
+            max_workers=min(32, (os.cpu_count() or 4) + 4)) as pool:
+        if targets & {"www", "oldweb"}:
+            jobs += [pool.submit(convert_bodies, "html", bodies[i:i + chunk])
+                     for i in range(0, len(bodies), chunk)]
+        if "gemini" in targets:
+            jobs += [pool.submit(convert_bodies, "gemini",
+                                 bodies[i:i + chunk], mode)
+                     for i in range(0, len(bodies), chunk)]
+        for job in jobs:
+            job.result()
 
 def theme_lab(cfg):
     posts, _ = collect_posts()
@@ -212,7 +253,12 @@ def pack():
 
     tarball(www, dist / "site.tar.gz")
     tarball(gem, dist / "capsule.tar.gz")
-    print("packed dist/site.tar.gz and dist/capsule.tar.gz")
+    oldweb = OUT / "oldweb"
+    if oldweb.is_dir():
+        tarball(oldweb, dist / "oldweb.tar.gz")
+        print("packed dist/site.tar.gz, dist/capsule.tar.gz, and dist/oldweb.tar.gz")
+    else:
+        print("packed dist/site.tar.gz and dist/capsule.tar.gz")
     print("sourcehut pages: hut pages publish -d yourdomain dist/*.tar.gz")
 
 def serve(port):
@@ -225,11 +271,9 @@ def serve(port):
         sys.exit(f"error: port {port} is already in use")
     probe.close()
     print(f"serving {OUT / 'www'} at http://localhost:{port}/ (ctrl-c to stop)")
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         subprocess.run([sys.executable, "-m", "http.server", str(port)],
                        cwd=OUT / "www")
-    except KeyboardInterrupt:
-        pass
 
 def main():
     args = sys.argv[1:]
@@ -273,7 +317,11 @@ def main():
         return
     if args and args[0] != "build":
         sys.exit(f"unknown command: {args[0]}\n{USAGE}")
-    build(cfg)
+    only = [a.lstrip("-") for a in args[1:]]
+    bad = set(only) - {"www", "gemini", "oldweb"}
+    if bad:
+        sys.exit(f"unknown output: {sorted(bad)[0]} (want www, gemini, or oldweb)")
+    build(cfg, only or None)
 
 if __name__ == "__main__":
     try:
