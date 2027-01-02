@@ -1,0 +1,32 @@
+== shell
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+{{FAVICON}}</head>
+<body bgcolor="#ffffff" text="#000000" link="#0000ee" vlink="#551a8b" alink="#ff0000">
+<center>
+<table width="640" border="0" cellpadding="4" cellspacing="0">
+<tr><td>
+{{NAV}}<hr>
+{{BODY}}
+<hr>
+<p><font size="-1">{{AUTHOR}} · code <a href="{{CODE_LICENSE_URL}}">{{CODE_LICENSE}}</a> · writing <a href="{{WRITING_LICENSE_URL}}">{{WRITING_LICENSE}}</a> · <a href="{{PREFIX}}atom.xml">atom feed</a> · <a href="{{PREFIX}}sitemap.html">sitemap</a> · built with <a href="https://github.com/brennanbrown/lowpress">Lowpress</a></font></p>
+</td></tr>
+</table>
+</center>
+</body>
+</html>
+
+== nav
+<div align="center"><a href="{{PREFIX}}index.html">home</a>{{PAGES}} | <a href="{{PREFIX}}tags/index.html">tags</a> | <a href="{{PREFIX}}atom.xml">feed</a></div>
+
+== nav_item
+ | <a href="{{HREF}}">{{LABEL}}</a>
+
+== favicon
+<link rel="shortcut icon" href="{{HREF}}">
+
+== og_image

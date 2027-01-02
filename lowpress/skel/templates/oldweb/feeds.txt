@@ -1,0 +1,17 @@
+== robots
+User-agent: *
+Allow: /
+
+Sitemap: {{BASE}}sitemap.xml
+
+== sitemap_xml
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{{ENTRIES}}
+</urlset>
+
+== sitemap_url
+<url><loc>{{LOC}}</loc>{{LASTMOD}}</url>
+
+== sitemap_lastmod
+<lastmod>{{DATE}}</lastmod>

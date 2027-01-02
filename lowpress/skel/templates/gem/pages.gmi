@@ -8,10 +8,13 @@
 ------------------------------------------------------------
 
 {{PARENT}}=> {{HOME}} Back to {{TITLE}}
+=> https://github.com/brennanbrown/lowpress built with lowpress
 
 == index
 # {{TITLE}}
 {{INTRO}}{{POSTS}}{{PAGES}}{{LINKS}}=> atom.xml Atom feed
+
+=> https://github.com/brennanbrown/lowpress built with lowpress
 
 == page_item
 => {{NAME}}.gmi {{TITLE}}
