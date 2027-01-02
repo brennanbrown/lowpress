@@ -1,10 +1,17 @@
 import html
 from datetime import datetime, timezone
+from functools import cache
 
 from .convert import to_html_fragment
 from .core import render
 
-def write_atom(posts, cfg, tree, base):
+
+@cache
+def _esc_content(body):
+    return html.escape(to_html_fragment(body))
+
+
+def write_atom(posts, cfg, folder, base):
     base = base.rstrip("/") + "/"
     updated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     entries = []
@@ -15,11 +22,11 @@ def write_atom(posts, cfg, tree, base):
                               TITLE=html.escape(p.title),
                               URL=html.escape(url),
                               DATE=p.date,
-                              CONTENT=html.escape(to_html_fragment(p.body))))
+                              CONTENT=_esc_content(p.body)))
     author = (render("web/feeds.txt", "atom_author",
                      AUTHOR=html.escape(cfg["author"])) + "\n"
               if cfg["author"] else "")
-    (tree / "atom.xml").write_text(
+    (folder / "atom.xml").write_text(
         render("web/feeds.txt", "atom_xml",
                TITLE=html.escape(cfg["title"]),
                BASE=html.escape(base),

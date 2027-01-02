@@ -6,6 +6,8 @@ from pathlib import Path
 
 import yaml
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 ROOT = Path.cwd()
 POSTS = ROOT / "posts"
 PAGES = ROOT / "pages"
@@ -22,7 +24,7 @@ def require_site():
 
 def load_config():
     try:
-        cfg = yaml.safe_load(CONFIG.read_text())
+        cfg = yaml.load(CONFIG.read_text(), Loader=_YAML_LOADER)
     except yaml.YAMLError as e:
         sys.exit(f"error: site.yaml is not valid YAML: {e}")
     if cfg is None:
@@ -101,7 +103,7 @@ class Post:
         try:
             raw = path.read_text()
         except (OSError, UnicodeDecodeError) as e:
-            raise ValueError(f"cannot read {path.name}: {e}")
+            raise ValueError(f"cannot read {path.name}: {e}") from e
         self.meta, self.body = split_frontmatter(raw, path.name)
         self.title = str(self.meta.get("title") or self.slug.replace("-", " "))
         raw_tags = self.meta.get("tags") or []
@@ -116,7 +118,7 @@ class Post:
         try:
             datetime.strptime(self.date, "%Y-%m-%d")
         except ValueError:
-            raise ValueError(f"bad date {self.date!r} in {path.name} (want YYYY-MM-DD)")
+            raise ValueError(f"bad date {self.date!r} in {path.name} (want YYYY-MM-DD)") from None
         self.name = f"{self.date}-{self.slug}"
 
 def split_frontmatter(raw, name="<file>"):
@@ -124,9 +126,9 @@ def split_frontmatter(raw, name="<file>"):
         end = raw.find("\n---\n", 4)
         if end != -1:
             try:
-                meta = yaml.safe_load(raw[4:end])
+                meta = yaml.load(raw[4:end], Loader=_YAML_LOADER)
             except yaml.YAMLError as e:
-                raise ValueError(f"bad frontmatter in {name}: {e}")
+                raise ValueError(f"bad frontmatter in {name}: {e}") from e
             if meta is None:
                 meta = {}
             if not isinstance(meta, dict):
@@ -167,7 +169,7 @@ def load_pages():
             continue
         if parts[0] in RESERVED_NAMES - {"index"}:
             print(f"warning: pages/{f.name} collides with the generated "
-                  f"{parts[0]} tree", file=sys.stderr)
+                  f"{parts[0]} folder", file=sys.stderr)
             continue
         nav = str(meta.get("nav", "true")).lower() not in ("false", "no", "0")
         parent = meta.get("parent")
