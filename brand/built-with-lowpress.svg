@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="31" viewBox="0 0 88 31" role="img" aria-labelledby="title desc">
+<title id="title">Built with Lowpress</title>
+<desc id="desc">An animated Built with Lowpress badge with two bars pressing together beside the wordmark.</desc>
+<style>
+.surface { fill: #f5f5f5; }
+.ink { fill: #1a1a1a; }
+.line { fill: none; stroke: #1a1a1a; }
+.press-top { animation: press-top 1.28s ease-in-out infinite; }
+.press-bottom { animation: press-bottom 1.28s ease-in-out infinite; }
+.cursor { animation: blink 1.28s steps(1, end) infinite; }
+@keyframes press-top {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+@keyframes press-bottom {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@media (prefers-color-scheme: dark) {
+  .surface { fill: #1a1a1a; }
+  .ink { fill: #f5f5f5; }
+  .line { stroke: #f5f5f5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-top, .press-bottom, .cursor { animation: none; }
+}
+</style>
+<rect class="surface" width="88" height="31"/>
+<rect class="line" x="0.5" y="0.5" width="87" height="30" shape-rendering="crispEdges"/>
+<rect class="ink" x="5" y="6" width="16" height="19"/>
+<rect class="surface press-top" x="8" y="10" width="10" height="4"/>
+<rect class="surface press-bottom" x="8" y="17" width="10" height="4"/>
+<text class="ink" x="26" y="12" font-family="'JetBrains Mono','JetBrainsMono Nerd Font Mono',ui-monospace,Menlo,Consolas,'Courier New',monospace" font-size="8" font-weight="700">BUILT w/</text>
+<text class="ink" x="26" y="24" font-family="'JetBrains Mono','JetBrainsMono Nerd Font Mono',ui-monospace,Menlo,Consolas,'Courier New',monospace" font-size="10" font-weight="700">LOWPRESS</text>
+<rect class="ink cursor" x="77" y="16" width="3" height="9"/>
+</svg>
