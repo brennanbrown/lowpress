@@ -38,7 +38,7 @@ include = ["lowpress*"]
 lowpress = ["skel/**/*", "skel/**/.*", "skel/**/.*/**", "theme_lab.html"]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=9.2.0"]
 
 [tool.ruff]
 target-version = "py39"
